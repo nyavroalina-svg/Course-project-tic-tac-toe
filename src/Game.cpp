@@ -1,6 +1,10 @@
 #include "Game.h"
 #include "HumanPlayer.h"
 #include "AIPlayer.h"
+#include "EasyStrategy.h"
+#include "MediumStrategy.h"
+#include "HardStrategy.h"
+
 #include <iostream>
 #include <limits>
 #include <string>
@@ -81,12 +85,16 @@ void Game::SetupPlayers()
     _scoreO = 0;
 
     if (mode == Mode::PlayerVsPlayer) {
-        _pPlayerX = std::make_unique<HumanPlayer>(Cell::X, "Игрок 1");
-        _pPlayerO = std::make_unique<HumanPlayer>(Cell::O, "Игрок 2");
+        const std::string nameX = ReadName("Имя первого игрока (X): ");
+        const std::string nameO = ReadName("Имя второго игрока (O): ");
+        _pPlayerX = std::make_unique<HumanPlayer>(Cell::X, nameX);
+        _pPlayerO = std::make_unique<HumanPlayer>(Cell::O, nameO);
         return;
     }
 
-    //Режим PvE: выбираем уровень сложности
+    //Режим PvE: спрашиваем имя человека
+    const std::string nameHuman = ReadName("Ваше имя: ");
+
     std::cout << "\nВыберите уровень сложности:\n";
     std::cout << "1 - Лёгкий\n";
     std::cout << "2 - Средний\n";
@@ -94,15 +102,21 @@ void Game::SetupPlayers()
 
     const int diffChoice = ReadInt("Сложность: ", 1, 3);
 
-    AIPlayer::Difficulty difficulty = AIPlayer::Difficulty::Easy;
-    if (diffChoice == 2) {
-        difficulty = AIPlayer::Difficulty::Medium;
-    } else if (diffChoice == 3) {
-        difficulty = AIPlayer::Difficulty::Hard;
+    std::unique_ptr<IStrategy> pStrategy;
+    switch (diffChoice) {
+        case 1:
+            pStrategy = std::make_unique<EasyStrategy>();
+            break;
+        case 2:
+            pStrategy = std::make_unique<MediumStrategy>();
+            break;
+        default:
+            pStrategy = std::make_unique<HardStrategy>();
+            break;
     }
 
-    _pPlayerX = std::make_unique<HumanPlayer>(Cell::X, "Человек");
-    _pPlayerO = std::make_unique<AIPlayer>(Cell::O, "Компьютер", difficulty);
+    _pPlayerX = std::make_unique<HumanPlayer>(Cell::X, nameHuman);
+    _pPlayerO = std::make_unique<AIPlayer>(Cell::O, "Компьютер", std::move(pStrategy));
 }
 
 //--------------------------------------------------------------
@@ -132,6 +146,24 @@ int Game::ReadInt(const std::string& iPrompt, int iMin, int iMax) const
 }
 
 //--------------------------------------------------------------
+//       Чтение непустой строки (имя игрока)
+//--------------------------------------------------------------
+std::string Game::ReadName(const std::string& iPrompt) const
+{
+    while (true) {
+        std::cout << iPrompt;
+
+        std::string name;
+        std::getline(std::cin >> std::ws, name);   //std::ws съедает ведущие пробелы и '\n'
+
+        if (!name.empty()) {
+            return name;
+        }
+        std::cout << "Ошибка: имя не может быть пустым.\n";
+    }
+}
+
+//--------------------------------------------------------------
 //                     Один раунд
 //--------------------------------------------------------------
 Cell Game::PlayRound()
@@ -142,6 +174,9 @@ Cell Game::PlayRound()
     IPlayer* pCurrent = _pPlayerX.get();
 
     while (true) {
+        //Печатаем поле перед каждым ходом - и для человека, и для компьютера
+        _board.Print();
+
         const Move move = pCurrent->ChooseMove(_board);
         _board.MakeMove(move.first, move.second, pCurrent->GetMark());
 

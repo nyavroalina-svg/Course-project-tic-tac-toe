@@ -1,38 +1,23 @@
 #pragma once
 #include "IPlayer.h"
-#include <random>
+#include "IStrategy.h"
+#include <memory>
 
 /*--------------------------------------------------------------
    Игрок-компьютер
 
-   Наследник IPlayer. Уровень сложности задаётся при создании
+   Наследник IPlayer. Делегирует выбор хода стратегии.
   --------------------------------------------------------------*/
 class AIPlayer : public IPlayer {
 public:
-    //Уровни сложности ИИ:
-    //Easy - случайная свободная клетка
-    //Medium - эвристика (выиграть / заблокировать / центр)
-    //Hard - minimax
-    enum class Difficulty {
-        Easy,
-        Medium,
-        Hard
-    };
-
-    //Конструктор: маркер, имя и уровень сложности.
-    AIPlayer(Cell iMark, const std::string& iName, Difficulty iDifficulty);
+    //Конструктор: маркер, имя и стратегия.
+    AIPlayer(Cell iMark, const std::string& iName,
+             std::unique_ptr<IStrategy> ipStrategy);
 
     //Переопределяем выбор хода
     Move ChooseMove(const Board& iBoard) const override;
 
 private:
-    //Случайный ход из списка свободных клеток.
-    //Используется уровнем Easy.
-    Move ChooseRandomMove(const Board& iBoard) const;
-
-    //Уровень сложности
-    Difficulty _difficulty;
-
-    //Генератор случайных чисел
-    static std::mt19937 _rng;
+    //Стратегия выбора хода (владеем через unique_ptr)
+    std::unique_ptr<IStrategy> _pStrategy;
 };

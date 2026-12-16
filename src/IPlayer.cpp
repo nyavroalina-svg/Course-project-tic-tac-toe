@@ -20,5 +20,5 @@ Cell IPlayer::GetMark() const
 //--------------------------------------------------------------
 const std::string& IPlayer::GetName() const
 {
-    return _name;
+    return _name;   
 }

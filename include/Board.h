@@ -36,7 +36,7 @@ public:
     void Reset();
 
     //Чтение состояния: клетка по координатам
-    Cell At(int iRow, int iCol) const;
+    Cell GetAt(int iRow, int iCol) const;
 
     //Проверка на отсутствие пустых клеток
     bool IsFull() const;
@@ -46,6 +46,8 @@ public:
 
     //Список всех свободных клеток - нужен ИИ для перебора
     std::vector<Move> GetAvailableMoves() const;
+
+    void UndoMove(int iRow, int iCol);
 
     //Печатает поле с координатами строк/столбцов
     void Print() const;

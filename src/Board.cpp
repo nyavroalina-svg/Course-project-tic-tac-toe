@@ -131,7 +131,15 @@ void Board::Print() const
 //--------------------------------------------------
 //                 Чтение клетки 
 //--------------------------------------------------
-Cell Board::At(int iRow, int iCol) const
+Cell Board::GetAt(int iRow, int iCol) const
 {
     return _grid[iRow][iCol];
+}
+
+void Board::UndoMove(int iRow, int iCol)
+{
+    if (iRow >= 0 && iRow < SIZE &&
+        iCol >= 0 && iCol < SIZE) {
+        _grid[iRow][iCol] = Cell::Empty;
+    }
 }

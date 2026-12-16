@@ -14,7 +14,6 @@ HumanPlayer::HumanPlayer(Cell iMark, const std::string& iName)
 //--------------------------------------------------------------
 Move HumanPlayer::ChooseMove(const Board& iBoard) const
 {
-    iBoard.Print();
     std::cout << "Ходит " << _name << " (" << static_cast<char>(_mark) << ").\n";
     return ReadValidMove(iBoard);
 }
@@ -45,7 +44,7 @@ Move HumanPlayer::ReadValidMove(const Board& iBoard) const
         }
 
         //Проверка занятости
-        if (iBoard.At(row, col) != Cell::Empty) {
+        if (iBoard.GetAt(row, col) != Cell::Empty) {
             std::cout << "Ошибка: клетка уже занята.\n";
             continue;
         }
